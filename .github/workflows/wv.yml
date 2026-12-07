@@ -1,0 +1,19 @@
+name: wv
+on: [push, workflow_dispatch]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq git >/dev/null
+      - run: git clone --depth 1 https://github.com/C2SP/wycheproof /tmp/wp
+      - run: swift build -c release 2>&1 | tail -40
+      - run: .build/release/wv /tmp/wp/testvectors_v1 | tee out.txt
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 https://github.com/C2SP/wycheproof /tmp/wp
+      - run: swift build -c release 2>&1 | tail -40
+      - run: .build/release/wv /tmp/wp/testvectors_v1 | tee out.txt
